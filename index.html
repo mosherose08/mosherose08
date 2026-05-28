@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real Estate Investment Calculator</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --danger: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #0b1220, #0f172a);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 20px 12px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 20px 60px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+  }
+  fieldset {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 16px 0 0;
+    padding: 14px 14px 4px;
+  }
+  legend {
+    padding: 0 8px;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
+  }
+  .field label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-group .prefix,
+  .input-group .suffix {
+    position: absolute;
+    color: var(--muted);
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  .input-group .prefix { left: 10px; }
+  .input-group .suffix { right: 10px; }
+  input[type="number"], select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 9px 10px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .input-group.has-prefix input { padding-left: 24px; }
+  .input-group.has-suffix input { padding-right: 28px; }
+  input:focus, select:focus { border-color: var(--accent); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Results */
+  .kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .kpi .val { font-size: 1.55rem; font-weight: 700; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .kpi .hint { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+  .pos { color: var(--accent-2); }
+  .neg { color: var(--danger); }
+  .neutral { color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.88rem; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .row-label { color: var(--muted); }
+  .row-total td { font-weight: 700; border-top: 1px solid var(--border); }
+
+  .section-title {
+    margin: 22px 0 8px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  button {
+    background: var(--accent);
+    color: #04293c;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  button:hover { filter: brightness(1.05); }
+  .footnote { color: var(--muted); font-size: 0.78rem; margin-top: 14px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 Real Estate Investment Calculator</h1>
+  <p>Cap rate, cash-on-cash, ROI, DSCR &amp; a multi-year projection — all in your browser.</p>
+</header>
+
+<div class="wrap">
+  <!-- ============ INPUTS ============ -->
+  <form class="card" id="form">
+    <h2>Deal Inputs</h2>
+
+    <fieldset>
+      <legend>Purchase &amp; Financing</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="price">Purchase Price</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="price" value="250000" min="0" step="1000" /></div>
+        </div>
+        <div class="field">
+          <label for="closing">Closing Costs</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="closing" value="6000" min="0" step="500" /></div>
+        </div>
+        <div class="field">
+          <label for="rehab">Rehab / Improvements</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="rehab" value="10000" min="0" step="500" /></div>
+        </div>
+        <div class="field">
+          <label for="down">Down Payment</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="down" value="20" min="0" max="100" step="1" /></div>
+        </div>
+        <div class="field">
+          <label for="rate">Interest Rate (APR)</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="rate" value="6.5" min="0" step="0.05" /></div>
+        </div>
+        <div class="field">
+          <label for="term">Loan Term</label>
+          <div class="input-group has-suffix"><span class="suffix">yr</span>
+            <input type="number" id="term" value="30" min="1" step="1" /></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Income</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="rent">Gross Monthly Rent</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="rent" value="2200" min="0" step="50" /></div>
+        </div>
+        <div class="field">
+          <label for="other">Other Monthly Income</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="other" value="0" min="0" step="25" /></div>
+        </div>
+        <div class="field">
+          <label for="vacancy">Vacancy Rate</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="vacancy" value="5" min="0" max="100" step="0.5" /></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Operating Expenses</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="tax">Property Taxes (annual)</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="tax" value="3000" min="0" step="100" /></div>
+        </div>
+        <div class="field">
+          <label for="insurance">Insurance (annual)</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="insurance" value="1400" min="0" step="100" /></div>
+        </div>
+        <div class="field">
+          <label for="mgmt">Property Mgmt (% of rent)</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="mgmt" value="8" min="0" max="100" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="maint">Maintenance (% of rent)</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="maint" value="5" min="0" max="100" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="capex">CapEx Reserve (% of rent)</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="capex" value="5" min="0" max="100" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="hoa">HOA + Utilities (monthly)</label>
+          <div class="input-group has-prefix"><span class="prefix">$</span>
+            <input type="number" id="hoa" value="0" min="0" step="25" /></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Growth Assumptions</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="appreciation">Annual Appreciation</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="appreciation" value="3" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="rentGrowth">Annual Rent Growth</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="rentGrowth" value="2" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="expGrowth">Annual Expense Growth</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="expGrowth" value="2" step="0.5" /></div>
+        </div>
+        <div class="field">
+          <label for="sellCost">Selling Costs (on exit)</label>
+          <div class="input-group has-suffix"><span class="suffix">%</span>
+            <input type="number" id="sellCost" value="7" step="0.5" /></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="toolbar">
+      <button type="button" id="resetBtn" class="secondary">Reset to Defaults</button>
+    </div>
+    <p class="footnote">Values update automatically as you type. Saved to your browser only — nothing is sent anywhere.</p>
+  </form>
+
+  <!-- ============ RESULTS ============ -->
+  <div>
+    <div class="card">
+      <h2>Key Returns</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Monthly Cash Flow Breakdown</h2>
+      <table id="cashflowTable"></table>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Investment Summary</h2>
+      <table id="summaryTable"></table>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Projection</h2>
+      <table id="projTable"></table>
+      <details>
+        <summary>What do these numbers mean?</summary>
+        <p class="footnote">
+          <b>Cap Rate</b> = Net Operating Income ÷ Purchase Price (ignores financing).
+          <b>Cash-on-Cash</b> = Annual pre-tax cash flow ÷ total cash invested.
+          <b>DSCR</b> = NOI ÷ annual debt service (lenders typically want ≥ 1.25).
+          <b>GRM</b> = Price ÷ annual gross rent.
+          <b>Total ROI</b> includes cash flow + principal paydown + appreciation.
+          Estimates only — verify with your own due diligence and a tax professional.
+        </p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const FIELDS = ["price","closing","rehab","down","rate","term","rent","other",
+  "vacancy","tax","insurance","mgmt","maint","capex","hoa",
+  "appreciation","rentGrowth","expGrowth","sellCost"];
+
+const STORAGE_KEY = "reiCalc.v1";
+
+const fmt = (n) => isFinite(n)
+  ? n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+  : "—";
+const fmt2 = (n) => isFinite(n)
+  ? n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  : "—";
+const pct = (n) => isFinite(n) ? (n * 100).toFixed(2) + "%" : "—";
+const num = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+function monthlyPayment(principal, annualRate, years) {
+  const r = annualRate / 100 / 12;
+  const n = years * 12;
+  if (n <= 0) return 0;
+  if (r === 0) return principal / n;
+  return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+}
+
+function calc() {
+  const price = num("price");
+  const closing = num("closing");
+  const rehab = num("rehab");
+  const downPct = num("down") / 100;
+  const rate = num("rate");
+  const term = num("term");
+
+  const rent = num("rent");
+  const other = num("other");
+  const vacancy = num("vacancy") / 100;
+
+  const tax = num("tax");
+  const insurance = num("insurance");
+  const mgmtPct = num("mgmt") / 100;
+  const maintPct = num("maint") / 100;
+  const capexPct = num("capex") / 100;
+  const hoa = num("hoa");
+
+  // --- Financing ---
+  const downPayment = price * downPct;
+  const loanAmount = price - downPayment;
+  const piMonthly = monthlyPayment(loanAmount, rate, term);
+  const totalCashInvested = downPayment + closing + rehab;
+
+  // --- Income (monthly) ---
+  const grossMonthly = rent + other;
+  const vacancyLoss = grossMonthly * vacancy;
+  const effectiveIncome = grossMonthly - vacancyLoss;
+
+  // --- Operating expenses (monthly) ---
+  const taxM = tax / 12;
+  const insM = insurance / 12;
+  const mgmtM = rent * mgmtPct;
+  const maintM = rent * maintPct;
+  const capexM = rent * capexPct;
+  const opExMonthly = taxM + insM + mgmtM + maintM + capexM + hoa;
+
+  // --- NOI & cash flow ---
+  const noiMonthly = effectiveIncome - opExMonthly;
+  const noiAnnual = noiMonthly * 12;
+  const cashFlowMonthly = noiMonthly - piMonthly;
+  const cashFlowAnnual = cashFlowMonthly * 12;
+  const debtServiceAnnual = piMonthly * 12;
+
+  // --- Ratios ---
+  const capRate = noiAnnual / price;
+  const cashOnCash = cashFlowAnnual / totalCashInvested;
+  const grm = price / (rent * 12);
+  const dscr = debtServiceAnnual > 0 ? noiAnnual / debtServiceAnnual : Infinity;
+  const onePctRule = rent / price; // 1% rule
+  const opExRatio = effectiveIncome > 0 ? opExMonthly / effectiveIncome : 0;
+  const breakEven = effectiveIncome > 0 ? (opExMonthly + piMonthly) / effectiveIncome : 0;
+
+  return {
+    price, closing, rehab, downPayment, loanAmount, piMonthly, totalCashInvested,
+    rate, term,
+    grossMonthly, vacancyLoss, effectiveIncome,
+    taxM, insM, mgmtM, maintM, capexM, hoa, opExMonthly,
+    noiMonthly, noiAnnual, cashFlowMonthly, cashFlowAnnual, debtServiceAnnual,
+    capRate, cashOnCash, grm, dscr, onePctRule, opExRatio, breakEven,
+    rent
+  };
+}
+
+function project(d, years) {
+  const appr = num("appreciation") / 100;
+  const rentG = num("rentGrowth") / 100;
+  const expG = num("expGrowth") / 100;
+  const sellCost = num("sellCost") / 100;
+  const r = d.rate / 100 / 12;
+  const totalMonths = d.term * 12;
+
+  let balance = d.loanAmount;
+  let value = d.price;
+  const rows = [];
+  let cumulativeCashFlow = 0;
+
+  for (let y = 1; y <= years; y++) {
+    const g = Math.pow(1 + rentG, y - 1);
+    const eg = Math.pow(1 + expG, y - 1);
+    // Annual income & expenses with growth
+    const effIncome = d.effectiveIncome * 12 * g;
+    const opEx = d.opExMonthly * 12 * eg;
+    const noi = effIncome - opEx;
+
+    // Principal paid down this year
+    let principalPaid = 0;
+    for (let m = 0; m < 12; m++) {
+      const monthsElapsed = (y - 1) * 12 + m;
+      if (monthsElapsed >= totalMonths || balance <= 0) break;
+      const interest = balance * r;
+      const principal = Math.min(d.piMonthly - interest, balance);
+      balance -= principal;
+      principalPaid += principal;
+    }
+    if (balance < 0) balance = 0;
+
+    const cashFlow = noi - d.debtServiceAnnual;
+    cumulativeCashFlow += cashFlow;
+    value = value * (1 + appr);
+    const equity = value - balance;
+    const saleProceeds = value * (1 - sellCost) - balance;
+    const totalProfit = cumulativeCashFlow + (saleProceeds - d.totalCashInvested);
+    const totalRoi = totalProfit / d.totalCashInvested;
+    const annualizedRoi = Math.pow(1 + totalRoi, 1 / y) - 1;
+
+    rows.push({
+      y, value, balance, equity, noi, cashFlow, principalPaid,
+      cumulativeCashFlow, totalRoi, annualizedRoi
+    });
+  }
+  return rows;
+}
+
+function cls(v) { return v > 0 ? "pos" : v < 0 ? "neg" : "neutral"; }
+
+function render() {
+  const d = calc();
+
+  // KPIs
+  const kpis = [
+    { val: pct(d.capRate), lbl: "Cap Rate", cls: "neutral", hint: "NOI ÷ price" },
+    { val: pct(d.cashOnCash), lbl: "Cash-on-Cash Return", cls: cls(d.cashOnCash), hint: "yr 1, pre-tax" },
+    { val: fmt(d.cashFlowMonthly), lbl: "Monthly Cash Flow", cls: cls(d.cashFlowMonthly), hint: fmt(d.cashFlowAnnual) + " / yr" },
+    { val: isFinite(d.dscr) ? d.dscr.toFixed(2) : "∞", lbl: "DSCR", cls: d.dscr >= 1.25 ? "pos" : (d.dscr >= 1 ? "neutral" : "neg"), hint: "≥1.25 preferred" },
+    { val: d.grm.toFixed(1), lbl: "Gross Rent Multiplier", cls: "neutral", hint: "lower is better" },
+    { val: pct(d.onePctRule), lbl: "Rent-to-Price (1% rule)", cls: d.onePctRule >= 0.01 ? "pos" : "neutral", hint: "≥1.0% is strong" },
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="val ${k.cls}">${k.val}</div>
+     <div class="lbl">${k.lbl}</div><div class="hint">${k.hint}</div></div>`).join("");
+
+  // Cash flow breakdown
+  const cfRows = [
+    ["Gross scheduled income", d.grossMonthly],
+    ["Vacancy loss", -d.vacancyLoss],
+    ["Property taxes", -d.taxM],
+    ["Insurance", -d.insM],
+    ["Management", -d.mgmtM],
+    ["Maintenance", -d.maintM],
+    ["CapEx reserve", -d.capexM],
+    ["HOA / utilities", -d.hoa],
+  ];
+  let cfHtml = `<thead><tr><th>Item</th><th>Monthly</th><th>Annual</th></tr></thead><tbody>`;
+  cfRows.forEach(([label, v]) => {
+    cfHtml += `<tr><td class="row-label">${label}</td><td>${fmt2(v)}</td><td>${fmt(v*12)}</td></tr>`;
+  });
+  cfHtml += `<tr class="row-total"><td>Net Operating Income</td><td>${fmt2(d.noiMonthly)}</td><td>${fmt(d.noiAnnual)}</td></tr>`;
+  cfHtml += `<tr><td class="row-label">Mortgage (P&amp;I)</td><td>${fmt2(-d.piMonthly)}</td><td>${fmt(-d.debtServiceAnnual)}</td></tr>`;
+  cfHtml += `<tr class="row-total"><td>Cash Flow</td><td class="${cls(d.cashFlowMonthly)}">${fmt2(d.cashFlowMonthly)}</td><td class="${cls(d.cashFlowAnnual)}">${fmt(d.cashFlowAnnual)}</td></tr>`;
+  cfHtml += `</tbody>`;
+  document.getElementById("cashflowTable").innerHTML = cfHtml;
+
+  // Investment summary
+  const sumRows = [
+    ["Purchase price", fmt(d.price)],
+    ["Down payment", fmt(d.downPayment)],
+    ["Loan amount", fmt(d.loanAmount)],
+    ["Closing costs", fmt(d.closing)],
+    ["Rehab / improvements", fmt(d.rehab)],
+    ["Total cash invested", fmt(d.totalCashInvested)],
+    ["Monthly mortgage (P&amp;I)", fmt2(d.piMonthly)],
+    ["Operating expense ratio", pct(d.opExRatio)],
+    ["Break-even occupancy", pct(d.breakEven)],
+  ];
+  document.getElementById("summaryTable").innerHTML =
+    `<tbody>${sumRows.map(([l,v]) => `<tr><td class="row-label">${l}</td><td>${v}</td></tr>`).join("")}</tbody>`;
+
+  // Projection
+  const horizons = [1, 5, 10, 30];
+  const maxYear = Math.max(...horizons);
+  const proj = project(d, maxYear);
+  let pHtml = `<thead><tr><th>Year</th><th>Property Value</th><th>Loan Balance</th><th>Equity</th><th>Cash Flow</th><th>Total ROI</th><th>Annualized</th></tr></thead><tbody>`;
+  horizons.forEach(h => {
+    const row = proj[h - 1];
+    if (!row) return;
+    pHtml += `<tr><td>${row.y}</td><td>${fmt(row.value)}</td><td>${fmt(row.balance)}</td>`+
+      `<td>${fmt(row.equity)}</td><td class="${cls(row.cashFlow)}">${fmt(row.cashFlow)}</td>`+
+      `<td class="${cls(row.totalRoi)}">${pct(row.totalRoi)}</td>`+
+      `<td class="${cls(row.annualizedRoi)}">${pct(row.annualizedRoi)}</td></tr>`;
+  });
+  pHtml += `</tbody>`;
+  document.getElementById("projTable").innerHTML = pHtml;
+
+  save();
+}
+
+function save() {
+  const data = {};
+  FIELDS.forEach(id => data[id] = document.getElementById(id).value);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    FIELDS.forEach(id => { if (data[id] !== undefined) document.getElementById(id).value = data[id]; });
+  } catch (e) {}
+}
+
+// Wire up
+const defaults = {};
+FIELDS.forEach(id => defaults[id] = document.getElementById(id).value);
+
+FIELDS.forEach(id => document.getElementById(id).addEventListener("input", render));
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  FIELDS.forEach(id => document.getElementById(id).value = defaults[id]);
+  render();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
